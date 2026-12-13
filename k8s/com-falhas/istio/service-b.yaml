@@ -1,0 +1,61 @@
+# Experimento com falhas - service-b (istio): igual às outras variantes (fault-admin ligado),
+# mas com sidecar do Istio (o namespace tem istio-injection=enabled).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-b
+  namespace: com-falhas-istio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-b
+  template:
+    metadata:
+      labels:
+        app: service-b
+    spec:
+      containers:
+        - name: app
+          image: resilience-service:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "service-b"
+            - name: SPRING_APPLICATION_JSON
+              value: '{"app":{"fault-admin":{"enabled":true}}}'
+          resources:
+            requests:
+              cpu: "1"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-b
+  namespace: com-falhas-istio
+spec:
+  selector:
+    app: service-b
+  ports:
+    # O nome "http" diz ao Istio que o protocolo é HTTP.
+    - name: http
+      port: 8080
+      targetPort: 8080

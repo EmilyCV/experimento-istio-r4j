@@ -1,0 +1,10 @@
+# Experimento com falhas - 4ª variante r4jistio: Resilience4j DENTRO do service-a E sidecar do Istio
+# ao mesmo tempo. Retry na aplicação e no proxy simultaneamente - é a variante em que
+# se espera a MAIOR multiplicação de tentativas (diferencial do trabalho).
+# O rótulo istio-injection=enabled injeta o istio-proxy; o profile r4j fica no service-a.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: com-falhas-r4jistio
+  labels:
+    istio-injection: enabled

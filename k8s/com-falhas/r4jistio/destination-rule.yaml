@@ -1,0 +1,14 @@
+# Experimento com falhas - DestinationRule (r4jistio): MESMO circuit breaker (outlier detection) do experimento sem falhas (istio).
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: service-b
+  namespace: com-falhas-r4jistio
+spec:
+  host: service-b
+  trafficPolicy:
+    outlierDetection:
+      consecutive5xxErrors: 5
+      interval: 10s
+      baseEjectionTime: 30s
+      maxEjectionPercent: 100

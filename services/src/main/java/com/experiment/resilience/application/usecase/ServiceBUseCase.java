@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
+import java.util.concurrent.atomic.AtomicLong;
+
 /**
  * Caso de uso do service-b: faz um trabalho de CPU curto (padrão 5 ms)
  * e devolve um JSON simples. Também aplica a falha injetada, se houver
@@ -20,6 +22,13 @@ public class ServiceBUseCase {
 
     private volatile FaultConfig faultConfig = FaultConfig.NONE;
 
+    // Contador de requisições que CHEGAM ao service-b (toda chamada a execute(),
+    // inclusive as que recebem falha injetada). Usado no experimento com falhas para medir a
+    // "multiplicação de tentativas": chegadas em B ÷ enviadas pelo k6 ao A.
+    // No teste sem falhas ele apenas conta; o valor fica em /admin/count,
+    // exposto só com app.fault-admin.enabled=true (desligado no experimento sem falhas).
+    private final AtomicLong entradas = new AtomicLong();
+
     // Guarda o resultado do cálculo para o compilador JIT não eliminar o laço.
     private volatile double sink;
 
@@ -28,6 +37,7 @@ public class ServiceBUseCase {
     }
 
     public ResponseB execute(String id) {
+        entradas.incrementAndGet();
         FaultConfig fault = this.faultConfig;
 
         if (fault.shouldInjectDelay()) {
@@ -55,6 +65,11 @@ public class ServiceBUseCase {
 
     public FaultConfig currentFault() {
         return this.faultConfig;
+    }
+
+    /** Total de requisições que já chegaram ao service-b (monotônico). */
+    public long entradas() {
+        return entradas.get();
     }
 
     /** Ocupa a CPU durante cpuWorkMs milissegundos com contas simples. */

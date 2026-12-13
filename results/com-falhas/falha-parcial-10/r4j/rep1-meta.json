@@ -1,0 +1,14 @@
+{
+  "variante": "r4j",
+  "repeticao": 1,
+  "k6_start_ms": 1797113921181,
+  "fault_on_ms": 1797113941452,
+  "fault_off_ms": 1797113961974,
+  "k6_end_ms": 1797114014916,
+  "entradas_antes": 601,
+  "entradas_depois": 2447,
+  "entradas_rep": 1846,
+  "enviadas_k6": 1800,
+  "entradas_fault_on": 1027,
+  "entradas_fault_off": 1483
+}
