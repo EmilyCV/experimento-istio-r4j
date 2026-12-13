@@ -1,0 +1,8 @@
+# Experimento com falhas - variante istio: retry + circuit breaker no sidecar do Istio.
+# O rótulo istio-injection=enabled injeta o container istio-proxy em cada pod.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: com-falhas-istio
+  labels:
+    istio-injection: enabled

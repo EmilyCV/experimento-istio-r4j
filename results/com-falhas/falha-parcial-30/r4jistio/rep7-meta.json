@@ -1,0 +1,14 @@
+{
+  "variante": "r4jistio",
+  "repeticao": 7,
+  "k6_start_ms": 1797110733603,
+  "fault_on_ms": 1797110753857,
+  "fault_off_ms": 1797110774339,
+  "k6_end_ms": 1797110827364,
+  "entradas_antes": 8424,
+  "entradas_depois": 9147,
+  "entradas_rep": 723,
+  "enviadas_k6": 1801,
+  "entradas_fault_on": 8854,
+  "entradas_fault_off": 9147
+}

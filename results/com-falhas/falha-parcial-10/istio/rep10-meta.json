@@ -1,0 +1,14 @@
+{
+  "variante": "istio",
+  "repeticao": 10,
+  "k6_start_ms": 1797116005938,
+  "fault_on_ms": 1797116026353,
+  "fault_off_ms": 1797116047045,
+  "k6_end_ms": 1797116098954,
+  "entradas_antes": 17217,
+  "entradas_depois": 19050,
+  "entradas_rep": 1833,
+  "enviadas_k6": 1801,
+  "entradas_fault_on": 17650,
+  "entradas_fault_off": 18096
+}

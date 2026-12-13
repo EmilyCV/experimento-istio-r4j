@@ -1,0 +1,21 @@
+# Experimento com falhas - VirtualService (istio): MESMO retry/timeout do experimento sem falhas.
+# Retry e timeout são do Istio; a FALHA NÃO é injetada aqui (regra 4):
+# ela vem do próprio service-b. Parâmetros correspondentes: PARAMETROS.md.
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: service-b
+  namespace: com-falhas-istio
+spec:
+  hosts:
+    - service-b
+  http:
+    - route:
+        - destination:
+            host: service-b
+      timeout: 2s
+      retries:
+        # Tentativas EXTRAS (não conta a primeira): 1 + 2 = 3 no total.
+        attempts: 2
+        perTryTimeout: 500ms
+        retryOn: 5xx,reset,connect-failure
