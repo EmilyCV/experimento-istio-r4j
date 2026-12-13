@@ -2,7 +2,7 @@
 
 Os dois mecanismos protegem a **mesma chamada**: `service-a → service-b`.
 
-- **Resilience4j:** configurado em [`services/src/main/resources/application-r4j.yaml`](services/src/main/resources/application-r4j.yaml), ativo só com o profile `r4j`.
+- **Resilience4j:** configurado em [`services/src/main/resources/application-r4j.yaml`](../services/src/main/resources/application-r4j.yaml), ativo só com o profile `r4j`.
 - **Istio:** configurado no VirtualService e no DestinationRule do `service-b`, na pasta `k8s/sem-falhas/istio/` (Fase 3).
 
 Versões: Spring Boot 3.5.16, Resilience4j 2.4.0 e Istio 1.24.2.
@@ -18,7 +18,7 @@ Versões: Spring Boot 3.5.16, Resilience4j 2.4.0 e Istio 1.24.2.
 | O que conta como falha no circuit breaker | as mesmas exceções do retry (`record-exceptions`) | respostas 5xx e falhas de conexão vistas pelo sidecar do A | - |
 | Timeout de leitura da aplicação | 500 ms (é o timeout por tentativa) | 3 s (maior que o timeout total do Istio, para não ser a aplicação a cortar a chamada) | - |
 
-Na variante `baseline` não há resiliência e o timeout de leitura também é de 3 s. O pool de conexões do cliente HTTP é o mesmo nas três variantes: 100 conexões no total e 50 por destino. Ele fica em [`RestClientConfig.java`](services/src/main/java/com/experiment/resilience/infrastructure/config/RestClientConfig.java).
+Na variante `baseline` não há resiliência e o timeout de leitura também é de 3 s. O pool de conexões do cliente HTTP é o mesmo nas três variantes: 100 conexões no total e 50 por destino. Ele fica em [`RestClientConfig.java`](../services/src/main/java/com/experiment/resilience/infrastructure/config/RestClientConfig.java).
 
 ## Detalhes que a tabela não mostra
 

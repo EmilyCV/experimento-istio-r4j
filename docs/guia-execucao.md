@@ -53,8 +53,8 @@ constantes**. Mede-se:
 > **nunca são acionados**. O experimento mede **o custo de ter a resiliência configurada**: o sidecar no caminho da
 > requisição contra a biblioteca dentro da aplicação. Não mede a resiliência em ação.
 
-As hipóteses e o teste estatístico estão em [`HIPOTESES.md`](HIPOTESES.md). Os parâmetros de resiliência correspondentes
-estão em [`PARAMETROS.md`](PARAMETROS.md).
+As hipóteses e o teste estatístico estão em [`hipoteses-sem-falhas.md`](hipoteses-sem-falhas.md). Os parâmetros de
+resiliência correspondentes estão em [`parametros-r4j-istio.md`](parametros-r4j-istio.md).
 
 ---
 
