@@ -1,0 +1,14 @@
+variante=r4j
+subpasta=com-falhas-parcial10
+repeticoes=10
+duracao_s=90
+taxa_rps=20
+aquecimento_s=30
+janela_inicio_s=20
+janela_fim_s=40
+failure_rate=10
+failure_http_status=503
+failure_delay_ms=0
+failure_delay_percent=0
+inicio=2026-12-12 19:17:55
+fim=2026-12-12 19:36:13

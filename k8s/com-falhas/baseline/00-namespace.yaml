@@ -1,0 +1,6 @@
+# Experimento com falhas - variante baseline: sem resiliência e sem sidecar (grupo de controle).
+# Namespace próprio do experimento com falhas para não colidir com o experimento sem falhas (namespace "sem-falhas-baseline").
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: com-falhas-baseline

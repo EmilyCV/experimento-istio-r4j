@@ -1,0 +1,77 @@
+# ConfigMap com o script do k6 do experimento com falhas.
+# Diferença para o experimento sem falhas: além do resumo agregado (===RESUMO===), ele imprime
+# UMA linha por requisição - "P <epoch_ms> <status>" - para a análise reconstruir
+# a taxa de sucesso por segundo e medir o tempo de recuperação.
+#
+# Variáveis de ambiente (vindas do Job):
+#   ALVO     URL chamada (padrão: http://service-a:8080/api/a/)
+#   TAXA     requisições por segundo (padrão: 20)
+#   DURACAO  duração da carga, ex.: "90s" (padrão: 90s)
+#   VARIANTE baseline, r4j, istio ou r4jistio (só identifica o resumo)
+#   ROTULO   nome da execução, ex.: "rep1" ou "aquecimento"
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: script-k6
+data:
+  teste.js: |
+    import http from 'k6/http';
+    import { check } from 'k6';
+
+    const ALVO = __ENV.ALVO || 'http://service-a:8080/api/a/';
+    const TAXA = parseInt(__ENV.TAXA || '20');
+    const DURACAO = __ENV.DURACAO || '90s';
+    const VARIANTE = __ENV.VARIANTE || 'desconhecida';
+    const ROTULO = __ENV.ROTULO || 'sem-rotulo';
+
+    export const options = {
+      summaryTrendStats: ['avg', 'min', 'med', 'p(95)', 'p(99)', 'max'],
+      scenarios: {
+        carga_constante: {
+          executor: 'constant-arrival-rate',
+          rate: TAXA,
+          timeUnit: '1s',
+          duration: DURACAO,
+          preAllocatedVUs: 20,
+          // Durante a janela de falha as requisições demoram mais (retry/timeout),
+          // então o k6 pode precisar de mais usuários virtuais para manter a taxa.
+          maxVUs: 200,
+        },
+      },
+    };
+
+    export default function () {
+      const id = Math.floor(Math.random() * 1000);
+      const resposta = http.get(ALVO + id);
+      check(resposta, { 'status 200': (r) => r.status === 200 });
+      // Série temporal: época (ms) + código HTTP (0 = erro de rede/timeout).
+      // A análise agrupa por segundo para medir sucesso e recuperação.
+      console.log('P ' + Date.now() + ' ' + resposta.status);
+    }
+
+    export function handleSummary(data) {
+      const m = data.metrics;
+      const lat = m.http_req_duration.values;
+      const falhas = m.http_req_failed ? m.http_req_failed.values.rate : 0;
+      const resumo = {
+        variante: VARIANTE,
+        rotulo: ROTULO,
+        taxa_alvo_rps: TAXA,
+        duracao: DURACAO,
+        requisicoes: m.http_reqs.values.count,
+        taxa_real_rps: m.http_reqs.values.rate,
+        taxa_sucesso: 1 - falhas,
+        iteracoes_descartadas: m.dropped_iterations ? m.dropped_iterations.values.count : 0,
+        latencia_ms: {
+          media: lat.avg,
+          minima: lat.min,
+          p50: lat.med,
+          p95: lat['p(95)'],
+          p99: lat['p(99)'],
+          maxima: lat.max,
+        },
+      };
+      return {
+        stdout: '\n===RESUMO-INICIO===\n' + JSON.stringify(resumo, null, 2) + '\n===RESUMO-FIM===\n',
+      };
+    }

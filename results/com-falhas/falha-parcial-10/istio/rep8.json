@@ -1,0 +1,18 @@
+{
+  "variante": "istio",
+  "rotulo": "rep8",
+  "taxa_alvo_rps": 20,
+  "duracao": "90s",
+  "requisicoes": 1801,
+  "taxa_real_rps": 20.010011626338283,
+  "taxa_sucesso": 1,
+  "iteracoes_descartadas": 0,
+  "latencia_ms": {
+    "media": 7.804248369239306,
+    "minima": 7.019421,
+    "p50": 7.420303,
+    "p95": 8.057809,
+    "p99": 21.843195,
+    "maxima": 75.318804
+  }
+}

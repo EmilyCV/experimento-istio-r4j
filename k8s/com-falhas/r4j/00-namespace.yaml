@@ -1,0 +1,5 @@
+# Experimento com falhas - variante r4j: retry + circuit breaker do Resilience4j dentro do service-a, sem sidecar.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: com-falhas-r4j

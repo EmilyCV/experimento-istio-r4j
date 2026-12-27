@@ -1,0 +1,14 @@
+{
+  "variante": "baseline",
+  "repeticao": 10,
+  "k6_start_ms": 1797113760669,
+  "fault_on_ms": 1797113780915,
+  "fault_off_ms": 1797113801445,
+  "k6_end_ms": 1797113854514,
+  "entradas_antes": 16809,
+  "entradas_depois": 18610,
+  "entradas_rep": 1801,
+  "enviadas_k6": 1801,
+  "entradas_fault_on": 17235,
+  "entradas_fault_off": 17646
+}

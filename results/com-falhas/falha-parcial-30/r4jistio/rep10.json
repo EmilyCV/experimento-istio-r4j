@@ -1,0 +1,18 @@
+{
+  "variante": "r4jistio",
+  "rotulo": "rep10",
+  "taxa_alvo_rps": 20,
+  "duracao": "90s",
+  "requisicoes": 1801,
+  "taxa_real_rps": 20.01108547224137,
+  "taxa_sucesso": 0.3309272626318712,
+  "iteracoes_descartadas": 0,
+  "latencia_ms": {
+    "media": 4.072486180455295,
+    "minima": 1.580303,
+    "p50": 2.030198,
+    "p95": 7.930317,
+    "p99": 8.99385,
+    "maxima": 93.789395
+  }
+}

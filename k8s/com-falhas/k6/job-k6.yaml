@@ -1,0 +1,53 @@
+# Job do k6 do experimento com falhas. Igual ao do experimento sem falhas, mas com "--log-format=raw" para que
+# as linhas "P <epoch_ms> <status>" (console.log) saiam limpas no log, sem o
+# prefixo time=.../level=.../msg=... - assim a análise as lê direto.
+#
+# Os valores entre __DOIS_SUBLINHADOS__ são trocados pelo com-falhas-rodar.sh (sed):
+#   __NOME__ __VARIANTE__ __ROTULO__ __TAXA__ __DURACAO__
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: __NOME__
+  labels:
+    app: k6
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app: k6
+      annotations:
+        # O cliente de carga NUNCA tem sidecar, em nenhuma variante.
+        sidecar.istio.io/inject: "false"
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: k6
+          image: grafana/k6:2.2.0
+          imagePullPolicy: IfNotPresent
+          args: ["run", "--quiet", "--no-color", "--log-format=raw", "/scripts/teste.js"]
+          env:
+            - name: ALVO
+              value: "http://service-a:8080/api/a/"
+            - name: TAXA
+              value: "__TAXA__"
+            - name: DURACAO
+              value: "__DURACAO__"
+            - name: VARIANTE
+              value: "__VARIANTE__"
+            - name: ROTULO
+              value: "__ROTULO__"
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "128Mi"
+            limits:
+              cpu: "1"
+              memory: "256Mi"
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+      volumes:
+        - name: scripts
+          configMap:
+            name: script-k6

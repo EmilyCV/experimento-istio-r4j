@@ -1,0 +1,18 @@
+{
+  "variante": "r4j",
+  "rotulo": "rep2",
+  "taxa_alvo_rps": 20,
+  "duracao": "90s",
+  "requisicoes": 1801,
+  "taxa_real_rps": 20.01038299130417,
+  "taxa_sucesso": 1,
+  "iteracoes_descartadas": 0,
+  "latencia_ms": {
+    "media": 7.841202838978332,
+    "minima": 5.439101,
+    "p50": 6.853167,
+    "p95": 7.729652,
+    "p99": 34.378698,
+    "maxima": 62.145011
+  }
+}

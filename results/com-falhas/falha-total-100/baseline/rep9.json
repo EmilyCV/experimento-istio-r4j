@@ -1,0 +1,18 @@
+{
+  "variante": "baseline",
+  "rotulo": "rep9",
+  "taxa_alvo_rps": 20,
+  "duracao": "90s",
+  "requisicoes": 1786,
+  "taxa_real_rps": 19.84879273865687,
+  "taxa_sucesso": 0.6517357222844344,
+  "iteracoes_descartadas": 14,
+  "latencia_ms": {
+    "media": 142.79932346976483,
+    "minima": 4.116531,
+    "p50": 14.551855,
+    "p95": 908.6124975,
+    "p99": 1702.4871275500025,
+    "maxima": 4353.673767
+  }
+}
