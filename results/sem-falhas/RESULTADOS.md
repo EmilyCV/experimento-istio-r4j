@@ -1,6 +1,6 @@
 # Resultados do experimento Istio × Resilience4j
 
-Gerado por `sem_falhas_analisar.py` em 2026-12-12 23:33.
+Gerado por `sem_falhas_analisar.py` em 2026-12-29 21:42.
 
 > **Importante:** o cenário não tem falhas, então o retry e o circuit breaker nunca são acionados. Os números medem **o custo de ter a resiliência configurada** (o sidecar no caminho × a biblioteca dentro da aplicação), e não a resiliência em ação.
 
