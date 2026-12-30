@@ -1,25 +1,62 @@
-# Retry e Circuit Breaker: Istio × Resilience4j
+# Retry e circuit breaker: Istio (service mesh) × Resilience4j (biblioteca de aplicação)
 
-Experimento da monografia de MBA em Engenharia de Software. Compara **retry + circuit
-breaker** implementados no **Istio (modo sidecar)** e no **Resilience4j**, usando
-características de qualidade da **ISO/IEC 25010**.
+Experimento comparativo que mede o efeito de retry e circuit breaker implementados
+no nível de infraestrutura (Istio, sidecar) e no nível de aplicação (Resilience4j)
+sobre a confiabilidade e a manutenibilidade de um sistema de microsserviços.
 
-Este repositório é um **índice**: reúne quatro frentes de medição, os scripts que as
-executam, os manifests do cluster e os resultados já coletados. Para rodar qualquer uma
-delas, **comece pelo [docs/guia-execucao.md](docs/guia-execucao.md)**.
+**Status:** Concluído (dez/2026).
 
-## Os experimentos
+## Pergunta
 
-| Experimento | O que mede (ISO/IEC 25010) | O que responde | Onde |
-|---|---|---|---|
-| **Experimento sem falhas** | Eficiência de desempenho: latência p50/p95, CPU e memória (sidecar separado da aplicação) | o **custo de ter** a resiliência configurada, sem falha em cena | `scripts/sem-falhas-*`, `k8s/sem-falhas/`, `results/sem-falhas/` |
-| **Experimento com falhas** | Confiabilidade: taxa de sucesso e tempo de recuperação durante a falha; e a **multiplicação de tentativas** (diferencial do trabalho) | a resiliência **em ação** sob falha do `service-b`, em quatro taxas | `scripts/com-falhas-*`, `k8s/com-falhas/`, `results/com-falhas/` |
-| **Modificabilidade** | Manutenibilidade (modificabilidade): roteiro manual do retry 3→2 | o **esforço e o ciclo** de mudar a config em cada abordagem | `docs/roteiro-modificabilidade.md`, `results/modificabilidade/` |
-| **Testabilidade** | Manutenibilidade (testabilidade): registro qualitativo | como se **testa** cada abordagem | `results/testabilidade/` |
+Como retry e circuit breaker, implementados via service mesh (Istio) ou via biblioteca
+de aplicação (Resilience4j), diferem em confiabilidade e manutenibilidade em
+microsserviços?
 
-> **Perguntas de pesquisa (RQ):** a correspondência resultado → RQ fica em um só lugar,
-> **[docs/mapa-monografia.md](docs/mapa-monografia.md)** (marcada `[confirmar]`, porque o
-> texto das RQs e a numeração das seções moram na monografia, não no repositório).
+## Requisitos
+
+| Componente       | Versão usada                                                  |
+|------------------|---------------------------------------------------------------|
+| Docker Desktop   | 4.x (~8 GB de memória)                                        |
+| kind             | v0.33.0                                                       |
+| kubectl          | 1.34                                                          |
+| Istio (istioctl) | 1.24.2                                                        |
+| Java             | 21 (Eclipse Temurin)                                          |
+| Maven            | 3.9                                                           |
+| k6               | roda no cluster como imagem `grafana/k6:2.2.0`                |
+| Python           | 3.11 (pandas, scipy, matplotlib — para os scripts de análise) |
+
+> Verificar [docs/guia-execucao.md](docs/guia-execucao.md) para a lista completa, as versões
+> exatas e as instruções de instalação.
+
+## Teste rápido (~5 min)
+
+```bash
+# 1. Compilar o jar e gerar a imagem
+mvn -f services/pom.xml clean package -DskipTests
+docker build -t resilience-service:1.0 services
+
+# 2. Criar o cluster e carregar a imagem
+kind create cluster --name exp-cluster --config k8s/kind-config.yaml
+kind load docker-image resilience-service:1.0 --name exp-cluster
+
+# 3. Instalar metrics-server e Istio
+kubectl apply -f k8s/metrics-server/components.yaml
+istioctl install --set profile=minimal -y
+
+# 4. Rodar uma passada curta de validação (2 repetições de 15 s)
+./scripts/sem-falhas-rodar.sh baseline 2 15
+```
+
+> Para a reprodução completa dos blocos de experimento, ver [docs/guia-execucao.md](docs/guia-execucao.md).
+
+## Experimentos e resultados
+
+| Bloco                      | O que testa                                                     | Comando                                                                         | Resultado                                                                                                            | Limite                                            |
+|----------------------------|-----------------------------------------------------------------|---------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|---------------------------------------------------|
+| Sem falhas                 | Overhead do sidecar e da biblioteca na latência e nos recursos  | `scripts/sem-falhas-rodar.sh`                                                   | [`results/sem-falhas/RESULTADOS.md`](results/sem-falhas/RESULTADOS.md)                                               | Só carga de leitura, 1 réplica, sem falha em cena |
+| Com falhas (10/30/50/100%) | Tolerância a falhas e recuperação sob injeção de falha HTTP 503 | `scripts/com-falhas-rodar.sh`                                                   | [`results/com-falhas/COMPARACAO-FALHAS.md`](results/com-falhas/COMPARACAO-FALHAS.md)                                 | Falha sintética (abort), sem degradação gradual   |
+| Modificabilidade           | Esforço para alterar o retry (3→2 tentativas)                   | Manual ([`docs/roteiro-modificabilidade.md`](docs/roteiro-modificabilidade.md)) | [`results/modificabilidade/RESULTADOS-MODIFICABILIDADE.md`](results/modificabilidade/RESULTADOS-MODIFICABILIDADE.md) | Avaliação qualitativa, um avaliador               |
+| Testabilidade              | Capacidade de injetar e observar falhas em teste                | Manual (roteiro no próprio resultado)                                           | [`results/testabilidade/RESULTADOS-TESTABILIDADE.md`](results/testabilidade/RESULTADOS-TESTABILIDADE.md)             | Avaliação qualitativa, um avaliador               |
 
 ## Variantes
 
@@ -36,8 +73,8 @@ por Mann-Whitney U unilateral (Istio > Resilience4j), Bonferroni e δ de Cliff.
 ## Organização do repositório
 
 ```
-docs/        guia de execução, parâmetros, hipóteses, roteiro de modificabilidade,
-             e o mapa monografia ↔ resultados
+docs/        guia de execução, roteiro de modificabilidade,
+             e os parâmetros e hipóteses
 scripts/     sem-falhas-rodar.sh   sem_falhas_analisar.py   sem_falhas_sensibilidade.py
              com-falhas-rodar.sh   com_falhas_analisar.py
 k8s/         kind-config.yaml, metrics-server/
@@ -50,20 +87,14 @@ results/     sem-falhas/   RESULTADOS.md, SENSIBILIDADE.md, boxplots e dados por
 services/    projeto Java (Clean Architecture), pom.xml e Dockerfile
 ```
 
-## Uso rápido
+## Limites e ameaças à validade
 
-Depois de preparar o cluster (passos do [docs/guia-execucao.md](docs/guia-execucao.md)):
+- Cluster local (kind, 1 nó, 1 réplica por serviço) — não representa escala de produção.
+- Falha sintética (HTTP 503 via abort) — não cobre falhas de rede, lentidão gradual ou falhas parciais.
+- Carga constante (20 req/s) — não testa rajadas ou variação de carga.
+- Um único avaliador nos experimentos qualitativos (modificabilidade e testabilidade).
+- Protocolo de observação, não com participantes humanos — sem randomização de avaliadores.
 
-```bash
-./scripts/sem-falhas-rodar.sh baseline
-./scripts/sem-falhas-rodar.sh r4j
-./scripts/sem-falhas-rodar.sh istio
-python scripts/sem_falhas_analisar.py
-```
+## Licença
 
-O resultado do experimento sem falhas fica em `results/sem-falhas/RESULTADOS.md`. O experimento com falhas é análogo,
-com `./scripts/com-falhas-rodar.sh` e `python scripts/com_falhas_analisar.py` — veja o guia e o
-`results/com-falhas/LEIA-ME.md` para as quatro taxas e a leitura por regime.
-
-A versão anterior, maior (5 variantes e 7 cenários com falhas), está guardada no branch
-`experimento-completo`.
+MIT — ver [`LICENSE`](LICENSE).
